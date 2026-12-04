@@ -10,6 +10,14 @@
 
   const STAGGER = 140;
   const MARGIN_MIN = 24;
+  const navbar = document.getElementById('navbar');
+  let framedOn = false, navTimer = 0, lockTimer = 0;
+
+  // Trava a rolagem enquanto o texto se forma
+  function lockScroll(on) {
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    document.body.style.overflow = on ? 'hidden' : '';
+  }
 
   // Fases do scroll (progresso de 0 a 1)
   const ZOOM_END = 1.0;        // zoom e centralização no P de 0% a 100%
@@ -91,6 +99,10 @@
     placeLetters();
     void wm.offsetWidth;
     wm.classList.remove('instant');
+    // Trava a rolagem até a formação do texto terminar (~3,4 s)
+    clearTimeout(lockTimer);
+    lockScroll(!reduce);
+    if (!reduce) lockTimer = setTimeout(() => lockScroll(false), 3400);
     if (reduce) { wm.classList.add('go'); return; }
     requestAnimationFrame(() => requestAnimationFrame(() => wm.classList.add('go')));
   }
@@ -146,6 +158,19 @@
 
     // Desfoque global: gradual desde 0% e mais intenso até o fim
     wm.style.filter = bl > 0.001 ? `blur(${(BLUR_MAX * bl / s).toFixed(2)}px)` : 'none';
+
+    // Moldura da foto e navbar, ao fim da rolagem
+    if (!framedOn && p >= 0.97) {
+      framedOn = true;
+      photo.classList.add('framed');
+      clearTimeout(navTimer);
+      navTimer = setTimeout(() => navbar.classList.add('show'), 1200);
+    } else if (framedOn && p < 0.94) {
+      framedOn = false;
+      photo.classList.remove('framed');
+      clearTimeout(navTimer);
+      navbar.classList.remove('show');
+    }
 
     requestAnimationFrame(render);
   }
