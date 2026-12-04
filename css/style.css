@@ -1,0 +1,99 @@
+/* posição da máscara suave: animável só se for propriedade registrada */
+  @property --m0 {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 30%;
+  }
+
+  :root {
+    --areia: #EFE4CE;   /* fundo institucional */
+    --mar: #01426A;     /* Mar Profundo, cor do logotipo */
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--areia); }
+  body { color: var(--mar); background: var(--areia); }
+
+  /* ---------- Trilha de rolagem ---------- */
+  .track { position: relative; height: 300vh; }
+  .stage {
+    position: sticky; top: 0;
+    height: 100vh; width: 100%;
+    overflow: hidden;
+    background: var(--areia);
+  }
+
+  /* ---------- Foto final (crossfade) ---------- */
+  .photo {
+    position: absolute; inset: 0;
+    opacity: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .photo img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.08);
+    transform-origin: 50% 50%;
+  }
+
+  /* ---------- Logotipo em SVG ---------- */
+  .wordmark {
+    position: absolute; inset: 0;
+    z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+
+    /* máscara suave: esconde as bordas no início e se abre até a tela inteira */
+    --m0: 30%;
+    -webkit-mask-image: linear-gradient(90deg,
+      transparent var(--m0),
+      #000 calc(var(--m0) + 12%),
+      #000 calc(100% - var(--m0) - 12%),
+      transparent calc(100% - var(--m0)));
+            mask-image: linear-gradient(90deg,
+      transparent var(--m0),
+      #000 calc(var(--m0) + 12%),
+      #000 calc(100% - var(--m0) - 12%),
+      transparent calc(100% - var(--m0)));
+    transition: --m0 2.6s var(--ease);
+  }
+  .wordmark.go { --m0: -15%; }
+  .wordmark.instant { transition: none !important; }
+
+  .logo { display: block; overflow: visible; }
+  .logo path { fill: var(--mar); }
+
+  /* cada letra é um bloco independente; o centro de rotação e escala é o próprio bloco */
+  .ch {
+    opacity: .85;
+    filter: blur(var(--b0, 85px));
+    transform: translateX(var(--dx, 0px));
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 2.2s var(--ease) var(--d, 0ms),
+      filter 1.8s ease var(--d, 0ms),
+      opacity 1.4s ease var(--d, 0ms);
+  }
+  .wordmark:not(.ready) .ch { opacity: 0; }
+  .wordmark.go .ch { opacity: 1; filter: blur(0); transform: translateX(0); }
+  /* depois que o scroll assume o controle, as letras não usam mais transição */
+  .wordmark.live .ch { transition: none !important; }
+
+  /* ---------- Controle de teste ---------- */
+  .replay {
+    position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 5;
+    font: inherit; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+    background: rgba(239, 228, 206, .85); color: var(--mar);
+    border: 1px solid var(--mar); padding: .4rem .9rem; cursor: pointer;
+    font-family: system-ui, sans-serif;
+  }
+  .replay:hover { background: var(--mar); color: var(--areia); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ch, .wordmark { transition: none !important; }
+  }
