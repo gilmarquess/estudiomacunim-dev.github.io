@@ -13,7 +13,7 @@
 
   // Fases do scroll (progresso de 0 a 1)
   const ZOOM_END = 1.0;        // zoom e centralização no P de 0% a 100%
-  const LOCK_FRACTION = 1.0;   // altura do P ao fim do zoom, em relação à tela
+  const LOCK_FRACTION = 1.3;   // altura do P ao fim do zoom, em relação à tela (130%)
   const BLUR_START = 0.0;      // desfoque gradual desde o início
   const CROSS_START = 0.9;     // crossfade para a foto começa após 90%
   const BLUR_MAX = 14;         // desfoque máximo, em pixels, no fim
@@ -53,7 +53,7 @@
     cxArr = blocks.map(el => Number(posOf(el).dataset.cx));
     pCx = svgLeft + gx * kPx;
     pCy = svgTop + pcy * kPx;
-    sTarget = Math.min(12, (vh * LOCK_FRACTION) / (cap * kPx));
+    sTarget = Math.min(16, (vh * LOCK_FRACTION) / (cap * kPx));
   }
 
   // Posiciona cada letra na sua origem da entrada, em unidades do SVG
@@ -140,7 +140,9 @@
     const cf = ease(clamp01((p - CROSS_START) / (1 - CROSS_START)));
     photo.style.opacity = cf;
     photoImg.style.transform = `scale(${1.08 - 0.08 * cf})`;
-    wm.style.opacity = String(1 - cf);
+    // Texto se dissolve gradualmente de 70% a 90% da rolagem
+    const tf = ease(clamp01((p - 0.7) / (CROSS_START - 0.7)));
+    wm.style.opacity = String((1 - tf) * (1 - cf));
 
     // Desfoque global: gradual desde 0% e mais intenso até o fim
     wm.style.filter = bl > 0.001 ? `blur(${(BLUR_MAX * bl / s).toFixed(2)}px)` : 'none';
