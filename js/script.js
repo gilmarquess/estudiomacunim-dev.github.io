@@ -214,7 +214,7 @@
   if (window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
 
-    var panels = gsap.utils.toArray(".section-1, .section-2"); // seções 1 e 2 ficam fixadas
+    var panels = gsap.utils.toArray(".section-1, .section-2, .section-3"); // seções 1, 2 e 3 ficam fixadas
 
     panels.forEach((panel, i) => {
       // Elemento que segura o conteúdo da seção
@@ -265,14 +265,41 @@
       });
     });
 
-    // A seção 2 some por completo quando a seção 3 cobre a tela
-    const hospedagem = document.getElementById("hospedagem");
+    // A seção 3 some por completo quando a seção 4 cobre a tela
+    const culinaria = document.getElementById("culinaria");
     ScrollTrigger.create({
-      trigger: document.getElementById("culinaria"),
+      trigger: document.getElementById("terapeuticas"),
       start: "top top",
-      onEnter: () => { hospedagem.style.visibility = "hidden"; },
-      onLeaveBack: () => { hospedagem.style.visibility = ""; }
+      onEnter: () => { culinaria.style.visibility = "hidden"; },
+      onLeaveBack: () => { culinaria.style.visibility = ""; }
     });
+
+    // Seção 4 some quando a seção 5 cobre a tela
+    const terapeuticas = document.getElementById("terapeuticas");
+    ScrollTrigger.create({
+      trigger: document.getElementById("cuidado"),
+      start: "top top",
+      onEnter: () => { terapeuticas.style.visibility = "hidden"; },
+      onLeaveBack: () => { terapeuticas.style.visibility = ""; }
+    });
+
+    // Seção 5: fixa a tela areia e revela as duas linhas em sequência; depois recolhe
+    const cuidadoLines = gsap.utils.toArray(".s5-line");
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: document.getElementById("cuidado"),
+        start: "top top",
+        end: () => `+=${window.innerHeight * 2}`,
+        pin: true,
+        pinSpacing: true,
+        scrub: true
+      }
+    })
+      .fromTo(cuidadoLines[0], {yPercent: 105}, {yPercent: 0, duration: 1, ease: "none"})
+      .fromTo(cuidadoLines[1], {yPercent: 105}, {yPercent: 0, duration: 1, ease: "none"})
+      .to({}, {duration: 1})                                   // pausa com o texto visível
+      .to(cuidadoLines, {yPercent: 105, duration: 1, ease: "none"}) // recolhe
+      .fromTo(document.querySelector(".s5-photo"), {opacity: 0}, {opacity: 1, duration: 1.5, ease: "none"}); // foto aparece com fade
   }
 
   // Navbar inverte as cores enquanto a seção escura estiver sob ela
@@ -282,6 +309,9 @@
   addEventListener('scroll', () => {
     const r = s2.getBoundingClientRect();
     const r3 = s3.getBoundingClientRect();
-    navEl.classList.toggle('dark', (r.top <= 40 && r.bottom > 40) || (r3.top <= 40 && r3.bottom > 40));
+    // Seção oculta (fora de foco) não conta para a cor da navbar
+    const s2Visible = s2.style.visibility !== 'hidden';
+    const s3Visible = s3.style.visibility !== 'hidden';
+    navEl.classList.toggle('dark', (s2Visible && r.top <= 40 && r.bottom > 40) || (s3Visible && r3.top <= 40 && r3.bottom > 40));
   }, { passive: true });
 })();
