@@ -5,7 +5,7 @@
   const svg = document.getElementById('logo');
   const photo = document.getElementById('photo');
   const photoImg = document.getElementById('photoImg');
-  const btn = document.getElementById('replay');
+  const hint = document.getElementById('scroll-hint');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const STAGGER = 140;
@@ -25,6 +25,9 @@
   const BLUR_START = 0.0;      // desfoque gradual desde o início
   const CROSS_START = 0.9;     // crossfade para a foto começa após 90%
   const BLUR_MAX = 14;         // desfoque máximo, em pixels, no fim
+  const FORM_MS = 3400;        // tempo para o logotipo se formar por completo
+  const ZOOM_MS = 3200;        // duração do zoom no P até o banner inicial
+  let t0 = 0, released = false;
 
   const blocks = [...svg.querySelectorAll('.ch')];
   const posOf = (el) => el.parentNode;
@@ -47,8 +50,8 @@
     const vbW = Number(svg.getAttribute('data-w'));
     const vbH = Number(svg.getAttribute('data-h'));
     svgW = vbW; svgH = vbH;
-    fsPx = Math.max(21, Math.min(vw * 0.84 / (vbW / UPM), vh * 0.26, 220) * 0.75);
-    kPx = fsPx / UPM;                  // pixels por unidade do SVG
+    kPx = Math.min(vw * 0.84 / vbW, vh * 0.7 / vbH);   // pixels por unidade do SVG
+    fsPx = kPx * UPM;
     svg.style.width = (vbW * kPx) + 'px';
     svg.style.height = (vbH * kPx) + 'px';
     svgLeft = (vw - vbW * kPx) / 2;
@@ -67,7 +70,7 @@
   // Posiciona cada letra na sua origem da entrada, em unidades do SVG
   function placeLetters() {
     const margin = Math.max(MARGIN_MIN, vw * 0.03);
-    const stepPx = fsPx * 0.5;
+    const stepPx = kPx * 100;                 // passo entre letras, proporcional ao logotipo
     wm.style.setProperty('--b0', (14 / kPx) + 'px');
 
     blocks.forEach((el, i) => {
@@ -99,25 +102,31 @@
     placeLetters();
     void wm.offsetWidth;
     wm.classList.remove('instant');
-    // Trava a rolagem até a formação do texto terminar (~3,4 s)
-    clearTimeout(lockTimer);
+    // Rolagem travada durante toda a animação de entrada
     lockScroll(!reduce);
-    if (!reduce) lockTimer = setTimeout(() => lockScroll(false), 3400);
+    t0 = performance.now();
     if (reduce) { wm.classList.add('go'); return; }
     requestAnimationFrame(() => requestAnimationFrame(() => wm.classList.add('go')));
   }
 
-  // Progresso de rolagem, com inércia para o movimento ter peso
-  function scrollProgress() {
-    const max = track.offsetHeight - innerHeight;
-    return max > 0 ? clamp01(scrollY / max) : 0;
+  // Progresso da animação de entrada: formação do logotipo, depois zoom até o banner
+  function autoProgress(now) {
+    if (reduce) return 1;
+    if (!t0) return 0;
+    return clamp01((now - t0 - FORM_MS) / ZOOM_MS);
+  }
+
+  // Fim da animação: libera a rolagem e mostra a dica
+  function finish() {
+    lockScroll(false);
+    hint.classList.add('show');
+    document.getElementById('wa-float').classList.add('show');
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
   }
 
   function render() {
-    const raw = scrollProgress();
-    smooth += (raw - smooth) * 0.09;
-    if (Math.abs(raw - smooth) < 0.0005) smooth = raw;
-    const p = smooth;
+    const p = autoProgress(performance.now());
+    if (p >= 1 && !released) { released = true; finish(); }
 
     const zA = ease(clamp01(p / ZOOM_END));                              // zoom até o P
     const bl = ease(clamp01((p - BLUR_START) / (1 - BLUR_START)));       // desfoque gradual
@@ -197,12 +206,82 @@
     rz = setTimeout(() => { layout(); placeLetters(); }, 300);
   });
 
-  // Controles de teste
-  btn.addEventListener('click', () => {
-    scrollTo({ top: 0, behavior: 'smooth' });
-    start();
-  });
-  addEventListener('keydown', (e) => {
-    if (e.key === 'r' || e.key === 'R') start();
-  });
+  // Dica de rolagem: some assim que o usuário começa a rolar
+  addEventListener('scroll', () => {
+    if (scrollY > 30) hint.classList.add('hide');
+  }, { passive: true });
+  // Slides pinning (GreenSock, Overscroll Solution, adaptado)
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+
+    var panels = gsap.utils.toArray(".section-1, .section-2"); // seções 1 e 2 ficam fixadas
+
+    panels.forEach((panel, i) => {
+      // Elemento que segura o conteúdo da seção
+      let innerpanel = panel.querySelector(".section-inner") || panel;
+
+      // Altura do conteúdo e da janela
+      let panelHeight = innerpanel.offsetHeight;
+      let windowHeight = window.innerHeight;
+
+      let difference = panelHeight - windowHeight;
+
+      // Parte da animação que é "rolagem falsa" (conteúdo mais alto que a tela)
+      let fakeScrollRatio = difference > 0 ? (difference / (difference + windowHeight)) : 0;
+
+      // Se o conteúdo é mais alto que a tela, adiciona margem para a próxima seção entrar no momento certo
+      if (fakeScrollRatio) {
+        panel.style.marginBottom = panelHeight * fakeScrollRatio + "px";
+      }
+
+      let tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: panel,
+          start: "bottom bottom",
+          end: () => fakeScrollRatio ? `+=${innerpanel.offsetHeight}` : `+=${window.innerHeight * 2}`, // transição mais lenta
+          pinSpacing: false,
+          pin: true,
+          scrub: true
+        }
+      });
+
+      // Rolagem falsa do conteúdo
+      if (fakeScrollRatio) {
+        tl.to(innerpanel, {yPercent: -100, y: window.innerHeight, duration: 1 / (1 - fakeScrollRatio) - 1, ease: "none"});
+      }
+      tl.fromTo(panel, {scale: 1, opacity: 1}, {scale: 0.7, opacity: 0.5, duration: 0.9})
+        .to(panel, {opacity: 0, duration: 0.1});
+    });
+
+    // Esconde a seção anterior assim que a seguinte entra em foco (e a mostra ao voltar)
+    panels.forEach((panel, i) => {
+      if (i === 0) return;
+      const prev = panels[i - 1];
+      ScrollTrigger.create({
+        trigger: panel,
+        start: "bottom bottom",
+        onEnter: () => { prev.style.visibility = "hidden"; },
+        onLeaveBack: () => { prev.style.visibility = ""; }
+      });
+    });
+
+    // A seção 2 some por completo quando a seção 3 cobre a tela
+    const hospedagem = document.getElementById("hospedagem");
+    ScrollTrigger.create({
+      trigger: document.getElementById("culinaria"),
+      start: "top top",
+      onEnter: () => { hospedagem.style.visibility = "hidden"; },
+      onLeaveBack: () => { hospedagem.style.visibility = ""; }
+    });
+  }
+
+  // Navbar inverte as cores enquanto a seção escura estiver sob ela
+  const navEl = document.getElementById('navbar');
+  const s2 = document.getElementById('hospedagem');
+  const s3 = document.getElementById('culinaria');
+  addEventListener('scroll', () => {
+    const r = s2.getBoundingClientRect();
+    const r3 = s3.getBoundingClientRect();
+    navEl.classList.toggle('dark', (r.top <= 40 && r.bottom > 40) || (r3.top <= 40 && r3.bottom > 40));
+  }, { passive: true });
 })();
