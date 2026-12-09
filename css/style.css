@@ -261,6 +261,13 @@
   transition: color .4s ease;
 }
 .navbar.dark .nav-links a { color: var(--areia); }
+.nav-links a { position: relative; }
+.nav-links a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px;
+  background: currentColor; transform: scaleX(0); transform-origin: left center;
+  transition: transform .4s ease;
+}
+.nav-links a:hover::after { transform: scaleX(1); }
 
 /* ---------- Seção 1: texto à esquerda, foto com moldura à direita ---------- */
 .section-1 { background: var(--areia); color: var(--mar); }
@@ -284,7 +291,7 @@
 }
 .section-1 p {
   font-family: Outfit, sans-serif; font-weight: 400;
-  font-size: clamp(1.1rem, 1.6vw, 1.45rem); line-height: 1.5;
+  font-size: clamp(.95rem, 1.2vw, 1.12rem); line-height: 1.5;
   max-width: 30ch; padding: 0; margin: 1.4rem 0 0; text-align: left;
 }
 
@@ -318,7 +325,7 @@
 }
 .s2-text p {
   font-family: Outfit, sans-serif; font-weight: 300;
-  font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.5;
+  font-size: clamp(.9rem, 1.15vw, 1.08rem); line-height: 1.5;
   max-width: 34ch; margin: 1.2rem 0 0; padding: 0;
 }
 .s2-text p + p { margin-top: 1.2rem; }
@@ -369,7 +376,7 @@
 }
 .s3-text p {
   font-family: Outfit, sans-serif; font-weight: 300;
-  font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.5;
+  font-size: clamp(.9rem, 1.15vw, 1.08rem); line-height: 1.5;
   max-width: 34ch; margin: 1.2rem 0 0; padding: 0;
 }
 .s3-text p + p { margin-top: 1.2rem; }
@@ -403,7 +410,7 @@
 }
 .s4-text p {
   font-family: Outfit, sans-serif; font-weight: 300;
-  font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.5;
+  font-size: clamp(.9rem, 1.15vw, 1.08rem); line-height: 1.5;
   max-width: 34ch; margin: 1.2rem 0 0; padding: 0;
 }
 .s4-text p + p { margin-top: 1.2rem; }
@@ -421,6 +428,77 @@
   object-fit: cover; border-radius: 16px;
 }
 
+/* ---------- Seção 8: avaliações e validação social ---------- */
+.section-8 {
+  height: auto; display: block; overflow: visible; text-align: left; border-radius: 0;
+  background: var(--areia); color: var(--mar); padding: 98px 46px 90px;
+}
+.s8-marquee { overflow: hidden; white-space: nowrap; }
+.s8-marquee-track { display: inline-flex; will-change: transform; }
+.s8-marquee-track span {
+  font-family: Overlock, Georgia, serif; font-weight: 700; text-transform: lowercase;
+  font-size: clamp(3rem, 6.4vw, 6rem); line-height: 1.1; color: var(--mar);
+  word-spacing: .35em;
+}
+.s8-marquee-track .s8-sep {
+  font-style: normal; font-family: Outfit, sans-serif; color: #A9431E;
+  font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.1;
+  align-self: center; padding: 0 2.6rem;
+}
+.s8-viewport { overflow: hidden; margin-top: 3rem; }
+.s8-stats {
+  display: flex; justify-content: center; gap: 6vw; flex-wrap: wrap; text-align: center;
+  margin-top: 4rem;
+}
+.s8-stat { display: flex; flex-direction: column; gap: .4rem; }
+.s8-num {
+  font-family: Overlock, Georgia, serif; font-weight: 700;
+  font-size: clamp(2.6rem, 4.4vw, 4rem); line-height: 1;
+}
+.s8-star { font-size: .6em; vertical-align: .25em; }
+.s8-label {
+  font-family: Outfit, sans-serif; font-weight: 300;
+  font-size: clamp(.9rem, 1.1vw, 1.02rem);
+}
+.s8-track {
+  display: flex; gap: 24px; width: max-content; will-change: transform;
+}
+.s8-track:empty { display: none; }
+.s8-card {
+  flex: 0 0 min(480px, 82vw);
+  background: #F4E8CF; border-radius: 16px; padding: 28px 28px 24px;
+  display: flex; flex-direction: column; gap: 1.2rem;
+}
+.s8-card .s8-stars { color: #A9431E; letter-spacing: .15em; }
+.s8-card p {
+  font-family: Outfit, sans-serif; font-weight: 300; font-size: clamp(.9rem, 1.1vw, 1rem);
+  line-height: 1.55; margin: 0; padding: 0; max-width: none;
+}
+.s8-card .s8-meta { margin-top: auto; font-family: Outfit, sans-serif; font-size: .9rem; opacity: .85; }
+
+/* ---------- Seção 7: reservas e contato, fundo mar profundo ---------- */
+.section-7 {
+  height: auto; display: block; overflow: visible; text-align: left; border-radius: 0;
+  background: var(--mar); color: var(--areia); padding: 98px 46px 90px;
+}
+.s7-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; }
+.section-7 .s7-col h1 {
+  font-family: Overlock, Georgia, serif; font-weight: 700;
+  font-size: clamp(3.2rem, 5.6vw, 5.4rem); line-height: 1; margin: 0;
+  text-transform: lowercase;
+}
+.section-7 .s7-col p {
+  font-family: Outfit, sans-serif; font-weight: 300;
+  font-size: clamp(.9rem, 1.15vw, 1.08rem); line-height: 1.5;
+  max-width: 40ch; margin: 1.2rem 0 0; padding: 0;
+}
+.section-7 .s7-col .btn-ver {
+  margin-top: 2.6rem; display: inline-block; border: 1px solid var(--areia); color: var(--areia);
+  border-radius: 8px; padding: .9rem 1.6rem; text-decoration: none;
+  font-family: Outfit, sans-serif; font-size: 1rem; letter-spacing: .02em; text-transform: none;
+}
+.section-7 .s7-col .btn-ver:hover { background: var(--areia); color: var(--mar); }
+
 /* ---------- Seção 5: tela areia fixada, texto revelado por linhas ---------- */
 .section-5 {
   height: 100vh; display: flex; align-items: center; justify-content: center;
@@ -430,6 +508,26 @@
 .s5-text { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
 .s5-mask { overflow: hidden; padding: 0 .3rem .12em; }
 .section-5 .s5-text { position: relative; z-index: 1; }
+.section-5 .s6-title {
+  position: absolute; left: 5vw; top: 50%; margin: 0; z-index: 1;
+  font-family: Overlock, Georgia, serif; font-weight: 700; text-transform: lowercase;
+  font-size: clamp(3.2rem, 5.6vw, 5.4rem); line-height: 1; color: var(--mar);
+  opacity: 0; text-align: left;
+}
+.section-5 .s6-side {
+  position: absolute; left: 73.5%; top: 50%; width: 24%; z-index: 1;
+  opacity: 0; text-align: left;
+}
+.section-5 .s6-side p {
+  font-family: Outfit, sans-serif; font-weight: 300; color: var(--mar);
+  font-size: clamp(.95rem, 1.2vw, 1.15rem); line-height: 1.5; margin: 0; padding: 0;
+}
+.section-5 .s6-side .btn-ver {
+  margin-top: 2.2rem; display: inline-block; border: 1px solid var(--mar); color: var(--mar);
+  border-radius: 8px; padding: .9rem 1.6rem; text-decoration: none;
+  font-family: Outfit, sans-serif; font-size: 1rem; letter-spacing: .02em; text-transform: none;
+}
+.section-5 .s6-side .btn-ver:hover { background: var(--mar); color: var(--areia); }
 .section-5 .s5-photo {
   position: absolute; inset: 0; z-index: 0;
   width: 100%; height: 100%; object-fit: cover;

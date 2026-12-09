@@ -26,7 +26,7 @@
   const CROSS_START = 0.9;     // crossfade para a foto começa após 90%
   const BLUR_MAX = 14;         // desfoque máximo, em pixels, no fim
   const FORM_MS = 3400;        // tempo para o logotipo se formar por completo
-  const ZOOM_MS = 3200;        // duração do zoom no P até o banner inicial
+  const ZOOM_MS = 3600;        // duração do fade do logotipo para o banner inicial
   let t0 = 0, released = false;
 
   const blocks = [...svg.querySelectorAll('.ch')];
@@ -36,6 +36,7 @@
   const allowed = blocks.length;
 
   const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const softEase = (x) => -(Math.cos(Math.PI * x) - 1) / 2;   // senoidal, mais suave
   const clamp01 = (x) => Math.min(1, Math.max(0, x));
 
   let vw = 0, vh = 0, kPx = 0.1, fsPx = 100;
@@ -128,8 +129,8 @@
     const p = autoProgress(performance.now());
     if (p >= 1 && !released) { released = true; finish(); }
 
-    const zA = ease(clamp01(p / ZOOM_END));                              // zoom até o P
-    const bl = ease(clamp01((p - BLUR_START) / (1 - BLUR_START)));       // desfoque gradual
+    const zA = 0;                                 // sem zoom: a transição é só fade
+    const fade = softEase(clamp01(p));            // curva única do fade: logotipo sai, foto entra
 
     // Câmera: escala em torno do P e centralização
     const s = 1 + (sTarget - 1) * zA;
@@ -157,16 +158,11 @@
       el.dataset.depth = '1';
     });
 
-    // Transição final: logotipo some e a foto entra, após 90%
-    const cf = ease(clamp01((p - CROSS_START) / (1 - CROSS_START)));
-    photo.style.opacity = cf;
-    photoImg.style.transform = `scale(${1.08 - 0.08 * cf})`;
-    // Texto se dissolve gradualmente de 70% a 90% da rolagem
-    const tf = ease(clamp01((p - 0.7) / (CROSS_START - 0.7)));
-    wm.style.opacity = String((1 - tf) * (1 - cf));
-
-    // Desfoque global: gradual desde 0% e mais intenso até o fim
-    wm.style.filter = bl > 0.001 ? `blur(${(BLUR_MAX * bl / s).toFixed(2)}px)` : 'none';
+    // Crossfade suave: o logotipo some e a foto entra na mesma curva
+    photo.style.opacity = fade;
+    photoImg.style.transform = 'none';
+    wm.style.opacity = String(1 - fade);
+    wm.style.filter = 'none';
 
     // Moldura da foto e navbar, ao fim da rolagem
     if (!framedOn && p >= 0.97) {
@@ -289,7 +285,7 @@
       scrollTrigger: {
         trigger: document.getElementById("cuidado"),
         start: "top top",
-        end: () => `+=${window.innerHeight * 2}`,
+        end: () => `+=${window.innerHeight * 3.5}`,
         pin: true,
         pinSpacing: true,
         scrub: true
@@ -298,9 +294,104 @@
       .fromTo(cuidadoLines[0], {yPercent: 105}, {yPercent: 0, duration: 1, ease: "none"})
       .fromTo(cuidadoLines[1], {yPercent: 105}, {yPercent: 0, duration: 1, ease: "none"})
       .to({}, {duration: 1})                                   // pausa com o texto visível
-      .to(cuidadoLines, {yPercent: 105, duration: 1, ease: "none"}) // recolhe
-      .fromTo(document.querySelector(".s5-photo"), {opacity: 0}, {opacity: 1, duration: 1.5, ease: "none"}); // foto aparece com fade
+      .to(cuidadoLines[1], {yPercent: -105, duration: 0.6, ease: "none"}) // recolhe de baixo para cima:
+      .to(cuidadoLines[0], {yPercent: -105, duration: 0.6, ease: "none"}, "-=0.2")
+      .fromTo(document.querySelector(".s5-photo"), {opacity: 0}, {opacity: 1, duration: 1.5, ease: "none"}) // foto aparece com fade
+      // foto fullframe reduz para um quadro centralizado, com o título e o texto nas extremidades
+      .fromTo(document.querySelector(".s5-photo"),
+        {left: "0%", top: "0%", width: "100%", height: "100%", borderRadius: "0px"},
+        {left: "29.6%", top: "25%", width: "41.6%", height: "59.6%", borderRadius: "16px", duration: 2, ease: "none"})
+      .fromTo(document.querySelector(".s6-title"), {opacity: 0, x: -40, yPercent: -50}, {opacity: 1, x: 0, yPercent: -50, duration: 1, ease: "none"}, "<+=1")
+      .fromTo(document.querySelector(".s6-side"), {opacity: 0, x: 40, yPercent: -50}, {opacity: 1, x: 0, yPercent: -50, duration: 1, ease: "none"}, "<");
   }
+
+  // Avaliações: preencha o array com { nome, data, nota, texto } para exibir os cards
+  // Só use avaliações reais, copiadas das páginas do Airbnb e do Google.
+  const REVIEWS = [
+    { origem: "Airbnb", texto: "Como disse minha companheira, é um dom saber receber pessoas. Dani e Inês são anfitriões incríveis, e dá pra sentir isso no respeito e no cuidado que tiveram com a gente. O lugar é simplesmente maravilhoso, ambiente muito tranquilo, que traz paz. O quarto fica em frente a um mar lindo e é uma alegria acordar todo dia naquela casa e permite muita privacidade. Além disso, a cama é muito confortável e banheiro muito limpo. Todos os detalhes, muito especiais. O café da manhã é fabuloso e diversificado. Dani é um chef de cozinha que inspira a gente a buscar práticas de culinária mais éticas e sustentáveis. Com certeza vamos voltar, pois foi um privilégio conviver com esses anfitriões e disfrutar desse paraíso." },
+    { origem: "Airbnb", texto: "Um lugar tão tranquilo. Tivemos a praia só para nós à tarde. A casa tem muita história, e Dani e Inês a transformaram em uma experiência para ser aproveitada. A Inês ministrou uma aula de ioga no terraço em uma noite de lua cheia, o que foi incrível. O Dani é tranquilo, simpático e um chef incrível. As refeições veganas dele são espetaculares, e o café da manhã estava muito bem preparado. Uma experiência verdadeiramente harmoniosa!" },
+    { origem: "Airbnb", texto: "Adorei minha estadia na Casa Prema. Dani e Inês foram muito atenciosos, gentis e transmitiram uma boa energia. O quarto é confortavel e limpo. A localização da casa é excelente e o jardim maravilhoso. Tudo na casa é feito com muito amor e a pessoa se sente como em casa. Agradeço muito e Recomendo!🌞" },
+    { origem: "Google", texto: "Tudo excelente, desde o atendimento, café de manhã., higienização , conforto e o privilégio de estar diante da natureza e pé na areia com um marzão lindo de viver !" },
+    { origem: "Google", texto: "A hospedagem, a culinária vegana e os tratamentos terapêuticos são excelentes." },
+    { origem: "Google", texto: "Muito feliz em descobrir esse lugar! Já fui como hóspede e tb para os cafés da manhã aos domingos. Ambas experiências maravilhosas. Inês e Dani são duas pessoas especiais, que compartilham conosco seus talentos. Virei fã!" }
+  ];
+  const reviewTrack = document.getElementById('reviewTrack');
+  REVIEWS.forEach(r => {
+    const card = document.createElement('article');
+    card.className = 's8-card';
+    const text = document.createElement('p');
+    text.textContent = '“' + cutText(r.texto, 500) + '”';
+    const meta = document.createElement('div');
+    meta.className = 's8-meta';
+    meta.textContent = 'Hóspede · ' + r.origem;
+    card.append(text, meta);
+    if (r.nota) {
+      const stars = document.createElement('div');
+      stars.className = 's8-stars';
+      stars.textContent = '★'.repeat(r.nota) + '☆'.repeat(5 - r.nota);
+      card.prepend(stars);
+    }
+    reviewTrack.append(card);
+  });
+
+  // Corta textos longos em no máximo 500 caracteres, sempre em uma palavra inteira
+  function cutText(t, max) {
+    if (t.length <= max) return t;
+    let s = t.slice(0, max - 1);
+    const sp = s.lastIndexOf(' ');
+    if (sp > max * 0.6) s = s.slice(0, sp);
+    return s.replace(/[\s,;:.!?\-]+$/, '') + '…';
+  }
+
+  // Cards: duplica o conjunto e avança sozinho, em velocidade própria, em loop
+  const CARD_SPEED = 0.6;            // pixels por quadro (~36 px/s)
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cardX = 0, setW = 0;
+  if (reviewTrack.children.length) {
+    const originals = [...reviewTrack.children].map(c => c.cloneNode(true));
+    originals.forEach(c => reviewTrack.append(c));
+    const gap = parseFloat(getComputedStyle(reviewTrack).columnGap) || 0;
+    setW = [...reviewTrack.children].slice(0, originals.length)
+      .reduce((w, c) => w + c.offsetWidth + gap, 0);
+  }
+
+  // Faixa "avaliações recentes": se move com a rolagem (para baixo, esquerda; para cima, direita)
+  const marqTrack = document.getElementById('marqTrack');
+  let marqX = 0, lastScrollY = scrollY;
+  let marqUnit = 0;
+  function measureStrips() {
+    // Cada repetição do título ocupa dois elementos: texto + separador
+    marqUnit = marqTrack.children.length > 2
+      ? marqTrack.children[2].offsetLeft - marqTrack.children[0].offsetLeft : 0;
+    const gap = parseFloat(getComputedStyle(reviewTrack).columnGap) || 0;
+    const n = reviewTrack.children.length / 2;
+    if (n) {
+      setW = [...reviewTrack.children].slice(0, n)
+        .reduce((w, c) => w + c.offsetWidth + gap, 0);
+    }
+  }
+  measureStrips();
+  document.fonts.ready.then(measureStrips);
+  addEventListener('resize', measureStrips);
+
+  function animateStrips() {
+    // Faixa do título: segue o scroll
+    const dy = scrollY - lastScrollY;
+    lastScrollY = scrollY;
+    if (marqUnit) {
+      marqX = marqX - dy * 0.2;
+      const m = ((marqX % marqUnit) + marqUnit) % marqUnit;
+      marqTrack.style.transform = `translate3d(${m - marqUnit}px, 0, 0)`;
+    }
+    // Cards: movimento automático para a esquerda
+    if (setW && !reduceMotion) {
+      cardX -= CARD_SPEED;
+      if (cardX <= -setW) cardX += setW;
+      reviewTrack.style.transform = `translate3d(${cardX}px, 0, 0)`;
+    }
+    requestAnimationFrame(animateStrips);
+  }
+  requestAnimationFrame(animateStrips);
 
   // Navbar inverte as cores enquanto a seção escura estiver sob ela
   const navEl = document.getElementById('navbar');
