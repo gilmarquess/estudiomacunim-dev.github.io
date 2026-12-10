@@ -1,190 +1,141 @@
 (() => {
-  const UPM = 1000;
   const track = document.getElementById('track');
   const wm = document.getElementById('wm');
   const svg = document.getElementById('logo');
   const photo = document.getElementById('photo');
-  const photoImg = document.getElementById('photoImg');
   const hint = document.getElementById('scroll-hint');
+  const navbar = document.getElementById('navbar');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const STAGGER = 140;
+  // Linha do tempo da intro, em milissegundos
+  const ENTER_STAGGER = 140;   // intervalo entre as letras na entrada
+  const PREMA_OFFSET = 70;     // PREMA entra 70 ms depois do ritmo de CASA
+  const ENTER_MS = 2200;       // tempo para cada letra chegar à posição final
+  const EXIT_START = 3400;     // a saída começa quando a entrada termina
+  const EXIT_STAGGER = 140;    // intervalo entre as letras na saída
+  const PHOTO_START = 6900;    // a foto aparece depois que as letras saem
+  const TOTAL_MS = 8000;       // fim da intro
   const MARGIN_MIN = 24;
-  const navbar = document.getElementById('navbar');
-  let framedOn = false, navTimer = 0, lockTimer = 0;
-
-  // Trava a rolagem enquanto o texto se forma
-  function lockScroll(on) {
-    document.documentElement.style.overflow = on ? 'hidden' : '';
-    document.body.style.overflow = on ? 'hidden' : '';
-  }
-
-  // Fases do scroll (progresso de 0 a 1)
-  const ZOOM_END = 1.0;        // zoom e centralização no P de 0% a 100%
-  const LOCK_FRACTION = 1.3;   // altura do P ao fim do zoom, em relação à tela (130%)
-  const BLUR_START = 0.0;      // desfoque gradual desde o início
-  const CROSS_START = 0.9;     // crossfade para a foto começa após 90%
-  const BLUR_MAX = 14;         // desfoque máximo, em pixels, no fim
-  const FORM_MS = 3400;        // tempo para o logotipo se formar por completo
-  const ZOOM_MS = 3600;        // duração do fade do logotipo para o banner inicial
-  let t0 = 0, released = false;
 
   const blocks = [...svg.querySelectorAll('.ch')];
-  const posOf = (el) => el.parentNode;
-  const P_INDEX = 4;           // primeira letra de PREMA
   const casaCount = 4;
-  const allowed = blocks.length;
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  const easeOut = x => 1 - Math.pow(1 - x, 4);
+  const softEase = x => -(Math.cos(Math.PI * x) - 1) / 2;
 
-  const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  const softEase = (x) => -(Math.cos(Math.PI * x) - 1) / 2;   // senoidal, mais suave
-  const clamp01 = (x) => Math.min(1, Math.max(0, x));
-
-  let vw = 0, vh = 0, kPx = 0.1, fsPx = 100;
-  let svgW = 0, svgH = 0, svgLeft = 0, svgTop = 0;
-  let sTarget = 1, pCx = 0, pCy = 0;
-  let smooth = 0, live = false;
-  let focalX = 0, cxArr = [];
+  let vw = 0, vh = 0, kPx = 1, svgLeft = 0;
+  let letters = [];
+  let enterEnd = 1, exitEnd = 1;
+  let t0 = 0, pMax = 0, collapsed = false, finished = false;
+  let framedOn = false, navTimer = 0, rz = 0;
 
   // Tamanho do logotipo: palavra completa ocupa ~84% da largura, com teto pela altura
   function layout() {
     vw = innerWidth; vh = innerHeight;
-    const vbW = Number(svg.getAttribute('data-w'));
-    const vbH = Number(svg.getAttribute('data-h'));
-    svgW = vbW; svgH = vbH;
-    kPx = Math.min(vw * 0.84 / vbW, vh * 0.7 / vbH);   // pixels por unidade do SVG
-    fsPx = kPx * UPM;
+    const vbW = Number(svg.dataset.w), vbH = Number(svg.dataset.h);
+    kPx = Math.min(vw * 0.84 / vbW, vh * 0.7 / vbH);
     svg.style.width = (vbW * kPx) + 'px';
     svg.style.height = (vbH * kPx) + 'px';
     svgLeft = (vw - vbW * kPx) / 2;
-    svgTop = (vh - vbH * kPx) / 2;
-
-    // Foco no P: centro da letra e escala que faz a altura do P chegar a 60% da tela
-    const P = posOf(blocks[P_INDEX]);
-    const gx = Number(P.dataset.gx), pcy = Number(P.dataset.cy), cap = Number(P.dataset.cap);
-    focalX = gx;
-    cxArr = blocks.map(el => Number(posOf(el).dataset.cx));
-    pCx = svgLeft + gx * kPx;
-    pCy = svgTop + pcy * kPx;
-    sTarget = Math.min(16, (vh * LOCK_FRACTION) / (cap * kPx));
+    placeLetters();
   }
 
-  // Posiciona cada letra na sua origem da entrada, em unidades do SVG
+  // Origem da entrada de cada letra, em unidades do SVG
   function placeLetters() {
     const margin = Math.max(MARGIN_MIN, vw * 0.03);
-    const stepPx = kPx * 100;                 // passo entre letras, proporcional ao logotipo
-    wm.style.setProperty('--b0', (14 / kPx) + 'px');
-
-    blocks.forEach((el, i) => {
-      const pos = posOf(el);
+    const stepPx = kPx * 100;
+    const n = blocks.length;
+    const items = blocks.map((el, i) => {
+      const pos = el.parentNode;
       const x = Number(pos.dataset.x), adv = Number(pos.dataset.adv);
       const finalLeft = svgLeft + x * kPx;
-      let startLeft;
-      if (i < casaCount) {
-        startLeft = margin + i * stepPx;                       // CASA: borda esquerda
-      } else {
-        const k = (blocks.length - 1) - i;                     // PREMA: da borda direita
-        startLeft = vw - margin - adv * kPx - k * stepPx;
-      }
-      const dx = (startLeft - finalLeft) / kPx;
-      el.style.setProperty('--dx', dx.toFixed(2) + 'px');
-      const delay = i < casaCount ? i * STAGGER : (blocks.length - 1 - i) * STAGGER + 70;
-      el.style.setProperty('--d', delay + 'ms');
+      const startLeft = i < casaCount
+        ? margin + i * stepPx                              // CASA: entra pela esquerda
+        : vw - margin - adv * kPx - (n - 1 - i) * stepPx;  // PREMA: entra pela direita
+      return {
+        el,
+        enterDx: (startLeft - finalLeft) / kPx,
+        delay: i < casaCount ? i * ENTER_STAGGER : (n - 1 - i) * ENTER_STAGGER + PREMA_OFFSET
+      };
     });
+    // Saída: o inverso da entrada. A última letra a entrar é a primeira a sair.
+    const order = items.map((_, i) => i).sort((a, b) => items[b].delay - items[a].delay || b - a);
+    order.forEach((idx, k) => { items[idx].exitDelay = EXIT_START + k * EXIT_STAGGER; });
+    enterEnd = Math.max(...items.map(L => L.delay)) + ENTER_MS;
+    exitEnd = Math.max(...items.map(L => L.exitDelay)) + ENTER_MS;
+    letters = items;
   }
 
-  // Intro: letras entram das bordas, desfocadas, e ficam nítidas
-  function start() {
-    wm.classList.remove('live');
-    live = false;
-    blocks.forEach(el => { el.style.transform = ''; el.style.filter = ''; el.style.opacity = ''; });
-    wm.style.transform = ''; wm.style.transformOrigin = ''; wm.style.opacity = ''; wm.style.filter = '';
-    wm.classList.add('instant');
-    wm.classList.remove('go');
-    placeLetters();
-    void wm.offsetWidth;
-    wm.classList.remove('instant');
-    // Rolagem travada durante toda a animação de entrada
-    lockScroll(!reduce);
-    t0 = performance.now();
-    if (reduce) { wm.classList.add('go'); return; }
-    requestAnimationFrame(() => requestAnimationFrame(() => wm.classList.add('go')));
-  }
+  // Desenha a intro no instante tMs
+  // Entrada: desliza da borda até a posição, desfoca e ganha opacidade.
+  // Saída: o mesmo efeito ao contrário, com a mesma duração e curva.
+  function frame(tMs) {
+    // Máscara: abre na entrada e fecha na saída, com a mesma curva
+    const mOpen = easeOut(clamp01(tMs / enterEnd));
+    const mClose = Math.pow(clamp01((tMs - EXIT_START) / (exitEnd - EXIT_START)), 4);
+    const open = mOpen * (1 - mClose);
+    wm.style.setProperty('--m0', (30 - 45 * open).toFixed(2) + '%');
 
-  // Progresso da animação de entrada: formação do logotipo, depois zoom até o banner
-  function autoProgress(now) {
-    if (reduce) return 1;
-    if (!t0) return 0;
-    return clamp01((now - t0 - FORM_MS) / ZOOM_MS);
-  }
-
-  // Fim da animação: libera a rolagem e mostra a dica
-  function finish() {
-    lockScroll(false);
-    hint.classList.add('show');
-    document.getElementById('wa-float').classList.add('show');
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
-  }
-
-  function render() {
-    const p = autoProgress(performance.now());
-    if (p >= 1 && !released) { released = true; finish(); }
-
-    const zA = 0;                                 // sem zoom: a transição é só fade
-    const fade = softEase(clamp01(p));            // curva única do fade: logotipo sai, foto entra
-
-    // Câmera: escala em torno do P e centralização
-    const s = 1 + (sTarget - 1) * zA;
-    const tx = (vw / 2 - pCx) * zA;
-    const ty = (vh / 2 - pCy) * zA;
-    wm.style.transformOrigin = `${pCx}px ${pCy}px`;
-    wm.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
-
-    if (zA > 0 && !live) { wm.classList.add('live'); live = true; }
-
-    // Profundidade: letras longe do P recuam, deslocam e desfocam
-    blocks.forEach((el, i) => {
-      const dx0 = cxArr[i] - focalX;
-      const d = Math.abs(dx0) / UPM;   // distância do foco, em em
-      if (zA <= 0) {
-        if (el.dataset.depth) { el.style.transform = ''; el.style.filter = ''; delete el.dataset.depth; }
-        return;
-      }
-      const f = 1 / (1 + d * 0.25 * zA);                    // recuo com profundidade
-      const xo = dx0 * 0.1 * zA;                            // paralaxe lateral, em unidades do SVG
-      const bPx = d * 0.5 * zA;                             // profundidade de campo, em pixels na tela
-      const bU = bPx / (kPx * s);                           // convertido para unidades locais
-      el.style.transform = `translateX(${xo.toFixed(2)}px) scale(${f.toFixed(4)})`;
-      el.style.filter = bPx > 0.05 ? `blur(${bU.toFixed(2)}px)` : 'none';
-      el.dataset.depth = '1';
+    letters.forEach(L => {
+      // kIn: 1 = fora da borda, 0 = posição final (entrada)
+      const p = clamp01((tMs - L.delay) / ENTER_MS);
+      const kIn = Math.pow(1 - p, 4);
+      // kOut: 0 = posição final, 1 = fora da borda (saída = entrada invertida no tempo)
+      const q = clamp01((tMs - L.exitDelay) / ENTER_MS);
+      const kOut = Math.pow(q, 4);
+      const k = Math.min(1, kIn + kOut);
+      L.el.style.transform = `translateX(${(L.enterDx * k).toFixed(2)}px)`;
+      const blurPx = 14 * k;
+      L.el.style.filter = blurPx > 0.05 ? `blur(${(blurPx / kPx).toFixed(2)}px)` : 'none';
+      L.el.style.opacity = ((1 - kIn) * (1 - kOut)).toFixed(3);
     });
 
-    // Crossfade suave: o logotipo some e a foto entra na mesma curva
-    photo.style.opacity = fade;
-    photoImg.style.transform = 'none';
-    wm.style.opacity = String(1 - fade);
-    wm.style.filter = 'none';
+    // A foto entra depois que as letras saíram
+    photo.style.opacity = softEase(clamp01((tMs - PHOTO_START) / (TOTAL_MS - PHOTO_START)));
 
-    // Moldura da foto e navbar, ao fim da rolagem
-    if (!framedOn && p >= 0.97) {
+    if (!framedOn && tMs >= 0.97 * TOTAL_MS) {
       framedOn = true;
       photo.classList.add('framed');
       clearTimeout(navTimer);
       navTimer = setTimeout(() => navbar.classList.add('show'), 1200);
-    } else if (framedOn && p < 0.94) {
+    } else if (framedOn && tMs < 0.94 * TOTAL_MS) {
       framedOn = false;
       photo.classList.remove('framed');
       clearTimeout(navTimer);
       navbar.classList.remove('show');
     }
 
+    if (!finished && tMs >= TOTAL_MS) {
+      finished = true;
+      hint.classList.add('show');
+      document.getElementById('wa-float').classList.add('show');
+    }
+  }
+
+  // Tempo da intro = o maior entre o tempo decorrido e o avanço pela rolagem.
+  // Assim a animação segue sozinha, mas a rolagem pode adiantá-la.
+  function render() {
+    const tTime = t0 ? performance.now() - t0 : 0;
+    const range = track.offsetHeight - vh;
+    const tScroll = range > 0 ? clamp01(scrollY / range) * TOTAL_MS : 0;
+    pMax = Math.min(TOTAL_MS, Math.max(pMax, tTime, tScroll));
+    frame(pMax);
+
+    // Intro concluída sem rolagem: recolhe a faixa de rolagem para não ficar um vazio
+    if (!collapsed && pMax >= TOTAL_MS && scrollY <= 5) {
+      collapsed = true;
+      track.style.height = '100vh';
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    }
     requestAnimationFrame(render);
   }
 
   function build() {
     layout();
-    placeLetters();
     wm.classList.add('ready');
-    start();
+    blocks.forEach(el => { el.style.transition = 'none'; });
+    t0 = performance.now();
+    if (reduce) pMax = TOTAL_MS;
   }
 
   Promise.race([
@@ -195,11 +146,10 @@
     requestAnimationFrame(render);
   });
 
-  // Redimensionar: recalcula tamanho e foco sem repetir a intro
-  let rz;
+  // Redimensionar: recalcula tamanho e posições sem repetir a intro
   addEventListener('resize', () => {
     clearTimeout(rz);
-    rz = setTimeout(() => { layout(); placeLetters(); }, 300);
+    rz = setTimeout(layout, 300);
   });
 
   // Dica de rolagem: some assim que o usuário começa a rolar
@@ -211,6 +161,17 @@
     gsap.registerPlugin(ScrollTrigger);
 
     var panels = gsap.utils.toArray(".section-1, .section-2, .section-3"); // seções 1, 2 e 3 ficam fixadas
+
+    // Hospedagem e culinária: travam por uma faixa de rolagem (spacer abaixo) e depois
+    // a seção seguinte sobe por cima. A faixa foi reduzida em 40% (fator 0,6).
+    const LOCK_BAND = 0.6;
+    ["hospedagem", "culinaria"].forEach(id => {
+      const lockedPanel = document.getElementById(id);
+      if (!lockedPanel) return;
+      const lockSpacer = document.createElement("div");
+      lockSpacer.style.height = window.innerHeight * 2 * LOCK_BAND + "px";
+      lockedPanel.after(lockSpacer);
+    });
 
     panels.forEach((panel, i) => {
       // Elemento que segura o conteúdo da seção
@@ -230,16 +191,28 @@
         panel.style.marginBottom = panelHeight * fakeScrollRatio + "px";
       }
 
+      // Hospedagem (teste): trava por uma faixa de rolagem (spacer criado abaixo)
+      // e depois a seção seguinte sobe por cima dela
+      const locked = panel.id === "hospedagem" || panel.id === "culinaria";
+
       let tl = gsap.timeline({
         scrollTrigger: {
           trigger: panel,
           start: "bottom bottom",
-          end: () => fakeScrollRatio ? `+=${innerpanel.offsetHeight}` : `+=${window.innerHeight * 2}`, // transição mais lenta
+          end: () => {
+            const base = fakeScrollRatio ? innerpanel.offsetHeight : window.innerHeight * 2;
+            // travada = faixa do spacer + o tempo de a próxima seção cobrir a tela
+            return `+=${locked ? window.innerHeight * 3 * 0.6 : base}`;
+          },
           pinSpacing: false,
           pin: true,
           scrub: true
         }
       });
+
+      // Hospedagem: a seção fica no tamanho original durante a trava.
+      // Pausa na linha do tempo = faixa de trava (2/3 do total: 1800 de 2700 px)
+      if (locked) tl.to({}, {duration: 2});
 
       // Rolagem falsa do conteúdo
       if (fakeScrollRatio) {
@@ -355,14 +328,14 @@
       .reduce((w, c) => w + c.offsetWidth + gap, 0);
   }
 
-  // Faixa "avaliações recentes": se move com a rolagem (para baixo, esquerda; para cima, direita)
-  const marqTrack = document.getElementById('marqTrack');
-  let marqX = 0, lastScrollY = scrollY;
-  let marqUnit = 0;
-  function measureStrips() {
-    // Cada repetição do título ocupa dois elementos: texto + separador
-    marqUnit = marqTrack.children.length > 2
-      ? marqTrack.children[2].offsetLeft - marqTrack.children[0].offsetLeft : 0;
+  // Cards: pausam enquanto o mouse está sobre o carrossel
+  const reviewViewport = document.querySelector('.s8-viewport');
+  let cardsPaused = false;
+  reviewViewport.addEventListener('mouseenter', () => { cardsPaused = true; });
+  reviewViewport.addEventListener('mouseleave', () => { cardsPaused = false; });
+
+  // Mede um conjunto de cards (a metade original da lista duplicada)
+  function measureCards() {
     const gap = parseFloat(getComputedStyle(reviewTrack).columnGap) || 0;
     const n = reviewTrack.children.length / 2;
     if (n) {
@@ -370,28 +343,19 @@
         .reduce((w, c) => w + c.offsetWidth + gap, 0);
     }
   }
-  measureStrips();
-  document.fonts.ready.then(measureStrips);
-  addEventListener('resize', measureStrips);
+  measureCards();
+  document.fonts.ready.then(measureCards);
+  addEventListener('resize', measureCards);
 
-  function animateStrips() {
-    // Faixa do título: segue o scroll
-    const dy = scrollY - lastScrollY;
-    lastScrollY = scrollY;
-    if (marqUnit) {
-      marqX = marqX - dy * 0.2;
-      const m = ((marqX % marqUnit) + marqUnit) % marqUnit;
-      marqTrack.style.transform = `translate3d(${m - marqUnit}px, 0, 0)`;
-    }
-    // Cards: movimento automático para a esquerda
-    if (setW && !reduceMotion) {
+  function animateCards() {
+    if (setW && !reduceMotion && !cardsPaused) {
       cardX -= CARD_SPEED;
       if (cardX <= -setW) cardX += setW;
       reviewTrack.style.transform = `translate3d(${cardX}px, 0, 0)`;
     }
-    requestAnimationFrame(animateStrips);
+    requestAnimationFrame(animateCards);
   }
-  requestAnimationFrame(animateStrips);
+  requestAnimationFrame(animateCards);
 
   // Navbar inverte as cores enquanto a seção escura estiver sob ela
   const navEl = document.getElementById('navbar');
@@ -403,6 +367,7 @@
     // Seção oculta (fora de foco) não conta para a cor da navbar
     const s2Visible = s2.style.visibility !== 'hidden';
     const s3Visible = s3.style.visibility !== 'hidden';
-    navEl.classList.toggle('dark', (s2Visible && r.top <= 40 && r.bottom > 40) || (s3Visible && r3.top <= 40 && r3.bottom > 40));
+    const rf = document.getElementById('rodape').getBoundingClientRect();
+    navEl.classList.toggle('dark', (s2Visible && r.top <= 40 && r.bottom > 40) || (s3Visible && r3.top <= 40 && r3.bottom > 40) || (rf.top <= 90 && rf.bottom > 0));
   }, { passive: true });
 })();

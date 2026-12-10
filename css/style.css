@@ -15,7 +15,7 @@
   body { color: var(--mar); background: var(--areia); }
 
   /* ---------- Trilha de rolagem ---------- */
-  .track { position: relative; height: 100vh; }
+  .track { position: relative; height: 200vh; }  /* 100vh de intro + 100vh de rolagem que avança a animação */
   .stage {
     position: sticky; top: 0;
     height: 100vh; width: 100%;
@@ -59,7 +59,7 @@
       #000 calc(var(--m0) + 12%),
       #000 calc(100% - var(--m0) - 12%),
       transparent calc(100% - var(--m0)));
-    transition: --m0 2.6s var(--ease);
+    transition: none; /* o --m0 é controlado pelo script, quadro a quadro */
   }
   .wordmark.go { --m0: -15%; }
   .wordmark.instant { transition: none !important; }
@@ -433,19 +433,17 @@
   height: auto; display: block; overflow: visible; text-align: left; border-radius: 0;
   background: var(--areia); color: var(--mar); padding: 98px 46px 90px;
 }
-.s8-marquee { overflow: hidden; white-space: nowrap; }
-.s8-marquee-track { display: inline-flex; will-change: transform; }
-.s8-marquee-track span {
+.s8-title {
+  text-align: center; margin: 0;
   font-family: Overlock, Georgia, serif; font-weight: 700; text-transform: lowercase;
   font-size: clamp(3rem, 6.4vw, 6rem); line-height: 1.1; color: var(--mar);
-  word-spacing: .35em;
 }
-.s8-marquee-track .s8-sep {
-  font-style: normal; font-family: Outfit, sans-serif; color: #A9431E;
-  font-size: clamp(1.6rem, 2.6vw, 2.6rem); line-height: 1.1;
-  align-self: center; padding: 0 2.6rem;
+.s8-viewport {
+  overflow: hidden; margin-top: 3rem;
+  /* as bordas dos cards desvanecem em vez de cortar */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
 }
-.s8-viewport { overflow: hidden; margin-top: 3rem; }
 .s8-stats {
   display: flex; justify-content: center; gap: 6vw; flex-wrap: wrap; text-align: center;
   margin-top: 4rem;
