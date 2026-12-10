@@ -7,11 +7,12 @@
   color: var(--areia);
   font-family: 'Afacad', sans-serif;
   font-weight: 400;
+  --ft-pad: 3.2vw;                /* margem lateral do texto; o marquee ignora essa margem */
   margin-top: 140px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 0 3.2vw 1.97vw;
+  padding: 0 var(--ft-pad) 1.97vw;
   overflow: hidden;
   position: relative;
   z-index: 2;
@@ -41,6 +42,8 @@
 .ft-marquee {
   position: relative;
   margin-top: auto;
+  margin-left: calc(var(--ft-pad) * -1);   /* fullbleed: de borda a borda da tela */
+  margin-right: calc(var(--ft-pad) * -1);
   height: 25.42vw;
   overflow: hidden;
 }
@@ -60,6 +63,9 @@
 .site-footer .ft-svg path { fill: var(--areia); }
 .site-footer .ft-svg .ch { opacity: 1; filter: none; transform: none; transition: none; }
 
+/* WhatsApp: oculto enquanto o rodapé estiver na tela */
+.wa-float.in-footer { display: none !important; }
+
 /* linha inferior */
 .ft-bottom {
   display: flex;
@@ -73,7 +79,7 @@
 .ft-bottom a { color: inherit; text-decoration: underline; }
 
 @media (max-width: 800px) {
-  .site-footer { padding: 0 22px 28px; margin-top: 90px; }
+  .site-footer { --ft-pad: 22px; padding: 0 22px 28px; margin-top: 90px; }
   .ft-cols { grid-template-columns: 1fr 1fr; row-gap: 28px; margin-top: 36px; }
   .ft-col { gap: 10px; font-size: 15px; line-height: 1.6; }
   .ft-col-end { grid-column: 1 / -1; justify-self: start; text-align: left; }

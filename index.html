@@ -181,7 +181,10 @@
   var row = document.querySelector('.ft-bottom');
   if (!wa || !row) return;
   var credit = row.lastElementChild;
+  var footer = document.getElementById('rodape');
   function place() {
+    // Oculta o botão quando qualquer parte do rodapé está na tela
+    wa.classList.toggle('in-footer', !!footer && footer.getBoundingClientRect().top < innerHeight);
     var rb = row.getBoundingClientRect();
     if (rb.top < innerHeight && rb.bottom > 0) {
       var cr = credit.getBoundingClientRect();

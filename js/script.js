@@ -330,9 +330,36 @@
 
   // Cards: pausam enquanto o mouse está sobre o carrossel
   const reviewViewport = document.querySelector('.s8-viewport');
-  let cardsPaused = false;
+  let cardsPaused = false, dragging = false, dragStartX = 0, dragStartCardX = 0;
   reviewViewport.addEventListener('mouseenter', () => { cardsPaused = true; });
   reviewViewport.addEventListener('mouseleave', () => { cardsPaused = false; });
+
+  // Arrastar: segure o carrossel e mova os cards para a direita ou a esquerda
+  function wrapCards() {
+    if (!setW) return;
+    while (cardX > 0) cardX -= setW;
+    while (cardX <= -setW) cardX += setW;
+  }
+  reviewViewport.addEventListener('pointerdown', e => {
+    if (!setW) return;
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartCardX = cardX;
+    reviewViewport.setPointerCapture(e.pointerId);
+    reviewViewport.classList.add('is-dragging');
+  });
+  reviewViewport.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    cardX = dragStartCardX + (e.clientX - dragStartX);
+    wrapCards();
+    reviewTrack.style.transform = `translate3d(${cardX}px, 0, 0)`;
+  });
+  const endDrag = () => {
+    dragging = false;
+    reviewViewport.classList.remove('is-dragging');
+  };
+  reviewViewport.addEventListener('pointerup', endDrag);
+  reviewViewport.addEventListener('pointercancel', endDrag);
 
   // Mede um conjunto de cards (a metade original da lista duplicada)
   function measureCards() {
@@ -348,7 +375,7 @@
   addEventListener('resize', measureCards);
 
   function animateCards() {
-    if (setW && !reduceMotion && !cardsPaused) {
+    if (setW && !reduceMotion && !cardsPaused && !dragging) {
       cardX -= CARD_SPEED;
       if (cardX <= -setW) cardX += setW;
       reviewTrack.style.transform = `translate3d(${cardX}px, 0, 0)`;
