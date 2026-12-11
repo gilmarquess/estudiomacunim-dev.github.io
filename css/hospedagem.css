@@ -1,0 +1,147 @@
+/* Página Hospedagem: galeria horizontal com paralaxe (baseada na referência Codrops) */
+
+.hosp-page {
+  margin: 0;
+  background: var(--areia);
+  color: var(--mar);
+  font-family: 'Outfit', sans-serif;
+}
+
+.hosp {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-top: 110px; /* abaixo da navbar */
+  box-sizing: border-box;
+}
+
+/* Duas colunas: título à esquerda, texto de apoio à direita */
+.hosp-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: end;
+  padding: 0 3.2vw;
+}
+
+.hosp-title {
+  font-family: 'Overlock', serif;
+  font-weight: 700;
+  font-size: clamp(48px, 6vw, 96px);
+  line-height: 1;
+  margin: 0;
+}
+
+.hosp-text p {
+  margin: 0;
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.5;
+  max-width: 560px;
+}
+
+/* Galeria: a faixa segue a rolagem da roda do mouse / arraste */
+.gallery {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  margin-top: 4vh;
+  cursor: grab;
+  touch-action: pan-y; /* no celular, o arraste horizontal move as fotos e o toque vertical rola a página */
+}
+
+.gallery.is-dragging { cursor: grabbing; }
+
+.gallery__track {
+  display: flex;
+  gap: 2rem;
+  padding: 0 3.2vw;
+  will-change: transform;
+}
+
+.gallery__media {
+  flex-shrink: 0;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  height: 46vh;
+  max-height: 46vh;
+  overflow: hidden;
+  position: relative;
+  border-radius: 16px;
+  cursor: zoom-in;
+}
+
+/* A imagem é maior que a moldura: sobra espaço lateral para a paralaxe */
+.gallery__img {
+  position: absolute;
+  top: 0;
+  left: -12.5%;
+  width: 125%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Visualizador de fotos */
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--areia);
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.lb.open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.lb__img {
+  position: fixed;
+  object-fit: cover;
+  border-radius: 0;
+  opacity: 0;
+  max-width: none;
+  will-change: left, top, width, height;
+}
+
+.lb__close,
+.lb__nav {
+  position: fixed;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--mar);
+  background: var(--areia); /* preenchido: garante contraste sobre a foto */
+  color: var(--mar);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .25s var(--ease), color .25s var(--ease);
+}
+
+.lb__close:hover,
+.lb__nav:hover {
+  background: var(--mar);
+  color: var(--areia);
+}
+
+.lb__close { top: 24px; right: 24px; }
+.lb__prev { left: 24px; top: 50%; transform: translateY(-50%); }
+.lb__next { right: 24px; top: 50%; transform: translateY(-50%); }
+
+@media (max-width: 800px) {
+  .hosp { padding-top: 90px; }
+  .hosp-intro { grid-template-columns: 1fr; gap: 1.2rem; }
+  .gallery__media { height: 40vh; max-height: 40vh; }
+  .lb__prev, .lb__next { top: auto; bottom: 24px; transform: none; }
+  .lb__prev { left: 24px; }
+  .lb__next { right: 24px; }
+}

@@ -164,12 +164,12 @@
 
     // Hospedagem e culinária: travam por uma faixa de rolagem (spacer abaixo) e depois
     // a seção seguinte sobe por cima. A faixa foi reduzida em 40% (fator 0,6).
-    const LOCK_BAND = 0.6;
-    ["hospedagem", "culinaria"].forEach(id => {
+    const LOCK_TRAVA = 0.8; // trava, em alturas de tela (0,8 tela = 720 px a 900 px)
+    ["conexao", "hospedagem", "culinaria"].forEach(id => {
       const lockedPanel = document.getElementById(id);
       if (!lockedPanel) return;
       const lockSpacer = document.createElement("div");
-      lockSpacer.style.height = window.innerHeight * 2 * LOCK_BAND + "px";
+      lockSpacer.style.height = window.innerHeight * LOCK_TRAVA + "px";
       lockedPanel.after(lockSpacer);
     });
 
@@ -193,7 +193,7 @@
 
       // Hospedagem (teste): trava por uma faixa de rolagem (spacer criado abaixo)
       // e depois a seção seguinte sobe por cima dela
-      const locked = panel.id === "hospedagem" || panel.id === "culinaria";
+      const locked = ["conexao", "hospedagem", "culinaria"].includes(panel.id);
 
       let tl = gsap.timeline({
         scrollTrigger: {
@@ -201,8 +201,8 @@
           start: "bottom bottom",
           end: () => {
             const base = fakeScrollRatio ? innerpanel.offsetHeight : window.innerHeight * 2;
-            // travada = faixa do spacer + o tempo de a próxima seção cobrir a tela
-            return `+=${locked ? window.innerHeight * 3 * 0.6 : base}`;
+            // travada = trava (0,8 tela) + subida da seção seguinte até cobrir a tela (1 tela) = 1,8 tela (1620 px a 900 px)
+            return `+=${locked ? window.innerHeight * (LOCK_TRAVA + 1) : base}`;
           },
           pinSpacing: false,
           pin: true,
@@ -210,16 +210,21 @@
         }
       });
 
-      // Hospedagem: a seção fica no tamanho original durante a trava.
-      // Pausa na linha do tempo = faixa de trava (2/3 do total: 1800 de 2700 px)
-      if (locked) tl.to({}, {duration: 2});
+      // Seções travadas: ficam no tamanho original durante a trava (pausa na linha do tempo)
+      if (locked) tl.to({}, {duration: LOCK_TRAVA});
 
       // Rolagem falsa do conteúdo
       if (fakeScrollRatio) {
         tl.to(innerpanel, {yPercent: -100, y: window.innerHeight, duration: 1 / (1 - fakeScrollRatio) - 1, ease: "none"});
       }
-      tl.fromTo(panel, {scale: 1, opacity: 1}, {scale: 0.7, opacity: 0.5, duration: 0.9})
-        .to(panel, {opacity: 0, duration: 0.1});
+      if (locked) {
+        // Recolhe só depois que a seção seguinte ocupa 30% da tela (0,3 da subida),
+        // sem perder opacidade: a seção continua visível até ser coberta. Cantos arredondados.
+        tl.fromTo(panel, {scale: 1, borderRadius: 0}, {scale: 0.92, borderRadius: 24, duration: 0.7, ease: "none"}, "+=0.3");
+      } else {
+        tl.fromTo(panel, {scale: 1, opacity: 1}, {scale: 0.7, opacity: 0.5, duration: 0.9})
+          .to(panel, {opacity: 0, duration: 0.1});
+      }
     });
 
     // Esconde a seção anterior assim que a seguinte entra em foco (e a mostra ao voltar)
