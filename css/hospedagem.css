@@ -145,3 +145,21 @@
   .lb__prev { left: 24px; }
   .lb__next { right: 24px; }
 }
+
+/* Cardápio (culinária): somente texto, duas colunas no desktop */
+.cardapio { background: var(--areia); color: var(--mar); padding: 120px 6vw 96px; }
+.cardapio__inner { max-width: 1120px; margin: 0 auto; }
+.cardapio__title { font-family: "Overlock", Georgia, serif; font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 0 0 .4rem; }
+.cardapio__legend { font-family: Outfit, system-ui, sans-serif; font-size: 1rem; margin: 0 0 2.4rem; }
+.cardapio__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: 4rem; }
+.cardapio__item { padding: 1.4rem 0; border-top: 1px solid var(--mar); }
+.cardapio__dish { font-family: "Overlock", Georgia, serif; font-weight: 700; font-size: 1.35rem; margin: 0 0 .3rem; }
+.cardapio__desc { font-family: Outfit, system-ui, sans-serif; font-size: 1rem; line-height: 1.55; margin: 0 0 .7rem; max-width: 60ch; }
+.cardapio__tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.cardapio__tag { display: inline-flex; align-items: center; gap: .4rem; font-family: Outfit, system-ui, sans-serif; font-size: .875rem; padding: .3rem .75rem .3rem .5rem; border: 1px solid var(--mar); border-radius: 16px; color: var(--mar); }
+.cardapio__tag svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cardapio__tag svg .slash { stroke-width: 1.8; }
+@media (min-width: 801px) {
+  .cardapio__list { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 800px) { .cardapio { padding: 90px 6vw 72px; } }

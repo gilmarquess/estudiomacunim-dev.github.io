@@ -1,5 +1,5 @@
 /* Avaliações recentes (carrossel) e navbar que inverte as cores sobre o rodapé.
-   Código extraído de js/script.js para a página de hospedagem. */
+   Carrossel de avaliações, compartilhado por hospedagem e página inicial. */
 (function () {
   // Avaliações: preencha o array com { nome, data, nota, texto } para exibir os cards
   // Só use avaliações reais, copiadas das páginas do Airbnb e do Google.
@@ -106,14 +106,4 @@
     requestAnimationFrame(animateCards);
   }
   requestAnimationFrame(animateCards);
-
-  // Navbar inverte as cores ao chegar no rodapé
-  const navEl = document.getElementById('navbar');
-  const rodape = document.getElementById('rodape');
-  if (navEl && rodape) {
-    addEventListener('scroll', () => {
-      const rf = rodape.getBoundingClientRect();
-      navEl.classList.toggle('dark', rf.top <= 90 && rf.bottom > 0);
-    }, { passive: true });
-  }
 })();
