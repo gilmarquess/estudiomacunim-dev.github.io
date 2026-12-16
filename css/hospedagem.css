@@ -139,6 +139,7 @@
 
 @media (max-width: 800px) {
   .hosp { padding-top: 90px; }
+  @media (max-width: 560px) { .hosp { padding-top: 140px; } }
   .hosp-intro { grid-template-columns: 1fr; gap: 1.2rem; }
   .gallery__media { height: 40vh; max-height: 40vh; }
   .lb__prev, .lb__next { top: auto; bottom: 24px; transform: none; }

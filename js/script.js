@@ -3,6 +3,7 @@
   const wm = document.getElementById('wm');
   const svg = document.getElementById('logo');
   const photo = document.getElementById('photo');
+  const vid = document.getElementById('photoVid');
   const hint = document.getElementById('scroll-hint');
   const navbar = document.getElementById('navbar');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,6 +93,9 @@
 
     // A foto entra depois que as letras saíram
     photo.style.opacity = softEase(clamp01((tMs - PHOTO_START) / (TOTAL_MS - PHOTO_START)));
+
+    // O vídeo só começa quando a foto aparece (economiza bateria e processamento na intro)
+    if (vid && !reduce && tMs >= PHOTO_START && vid.paused) vid.play().catch(() => {});
 
     if (!framedOn && tMs >= 0.97 * TOTAL_MS) {
       framedOn = true;
