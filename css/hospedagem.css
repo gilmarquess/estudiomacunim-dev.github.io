@@ -174,3 +174,16 @@
 
 /* linha de quem conduz a prática */
 .cardapio__meta { font-family: Outfit, system-ui, sans-serif; font-size: .95rem; margin: -.15rem 0 .6rem; opacity: .85; }
+
+/* Navbar com fundo nas páginas internas: separa a barra do conteúdo ao rolar */
+.hosp-page .navbar { background: var(--areia); box-shadow: 0 1px 0 rgba(1, 66, 106, .12); }
+
+/* Abas de filtro das práticas (terapêuticas) */
+.praticas-abas { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 2.2rem; }
+.praticas-abas [role="tab"] { font-family: Outfit, system-ui, sans-serif; font-size: 1rem; color: var(--mar); background: transparent; border: 1px solid var(--mar); border-radius: 999px; padding: .55rem 1.3rem; cursor: pointer; }
+.praticas-abas [role="tab"][aria-selected="true"] { background: var(--mar); color: var(--areia); }
+.praticas-abas [role="tab"]:focus-visible { outline: 2px solid var(--mar); outline-offset: 3px; }
+
+/* Listas de oferecimentos e regras (hospedagem) */
+.oferece__itens { list-style: none; margin: 0; padding: 0; font-family: Outfit, system-ui, sans-serif; font-size: 1rem; line-height: 1.6; }
+.oferece__itens li { padding: .15rem 0; }
