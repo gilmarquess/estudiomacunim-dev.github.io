@@ -166,7 +166,8 @@
     if (scrollY > 30) hint.classList.add('hide');
   }, { passive: true });
   // Slides pinning (GreenSock, Overscroll Solution, adaptado)
-  if (window.gsap && window.ScrollTrigger) {
+  // No celular (até 800 px) as seções ficam empilhadas, sem pinagem
+  if (window.gsap && window.ScrollTrigger && innerWidth > 800) {
     gsap.registerPlugin(ScrollTrigger);
 
     var panels = gsap.utils.toArray(".section-1, .section-2, .section-3"); // seções 1, 2 e 3 ficam fixadas

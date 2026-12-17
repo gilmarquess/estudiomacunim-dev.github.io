@@ -567,8 +567,8 @@
   .section-5 .s6-side p { max-width: 36ch; }
 }
 
-/* Navbar em duas linhas em celulares: logo + reservar, depois os links */
-@media (max-width: 560px) {
+/* Navbar em duas linhas em tablets e celulares: logo + reservar, depois os links */
+@media (max-width: 800px) {
   .navbar { flex-wrap: wrap; height: auto; padding: 12px 16px; row-gap: 6px; }
   .nav-svg { height: 40px; }
   .btn-reservar { font-size: .85rem; padding: .55rem 1rem; margin-left: auto; }
@@ -578,9 +578,96 @@
   .nav-links a { font-size: .95rem; }
   .photo.framed { inset: 140px 12px 12px 12px; }
 }
-@media (max-width: 560px) {
+@media (max-width: 800px) {
   .btn-reservar { min-height: 44px; display: inline-flex; align-items: center; }
 }
 @media (max-width: 560px) {
   .section h1, .s2-text h1, .s3-text h1, .s4-text h1 { overflow-wrap: break-word; }
+}
+
+/* Botão de reserva sempre em uma linha; fundo da barra em telas menores */
+.btn-reservar { white-space: nowrap; }
+@media (max-width: 800px) {
+  .navbar { background: var(--areia); }
+  .navbar.dark { background: var(--mar); }
+  .btn-reservar { font-size: .85rem; padding: .55rem 1rem; }
+}
+/* Chamada "rolar a página" com fundo para ler sobre as fotos */
+.scroll-hint { background: rgba(239, 228, 206, .9); padding: 8px 14px; border-radius: 16px; }
+
+/* Tablets maiores e celular na horizontal: menu em duas linhas para não cortar o botão */
+@media (min-width: 801px) and (max-width: 1024px) {
+  .navbar { flex-wrap: wrap; height: auto; padding: 12px 24px; row-gap: 6px; background: var(--areia); }
+  .navbar.dark { background: var(--mar); }
+  .nav-svg { height: 40px; }
+  .btn-reservar { margin-left: auto; }
+  .nav-links { order: 3; width: 100%; margin: 0; justify-content: center; gap: 2rem; }
+  .photo.framed { inset: 140px 16px 16px; }
+}
+
+/* ---------- Mobile (até 800 px): menu hambúrguer, seções coloridas e menu em tela cheia ---------- */
+.nav-toggle { display: none; }
+@media (max-width: 800px) {
+  .navbar { flex-wrap: nowrap; height: 84px; padding: 0 20px; row-gap: 0; }
+  .nav-svg { height: 40px; }
+  .btn-reservar { display: none; }
+  .nav-toggle {
+    display: flex; flex-direction: column; justify-content: center; gap: 7px;
+    width: 44px; height: 44px; margin-left: auto; padding: 0; background: none; border: 0; cursor: pointer;
+  }
+  .nav-toggle span { display: block; width: 26px; height: 2px; background: var(--mar); transition: transform .3s ease, opacity .3s ease; }
+  .navbar.dark .nav-toggle span { background: var(--areia); }
+  .nav-links, .navbar .nav-links {
+    display: none; order: 0; width: auto; margin: 0; gap: 0;
+  }
+  .navbar.nav-open .nav-links {
+    display: flex; position: fixed; top: 84px; left: 0; right: 0; bottom: 0;
+    flex-direction: column; justify-content: center; align-items: center; gap: 2.2rem;
+    background: var(--areia); color: var(--mar); z-index: 9;
+  }
+  .navbar.nav-open .nav-links a { font-size: 1.5rem; color: var(--mar); }
+  .navbar.nav-open .nav-links a::after { display: none; }
+  .navbar.nav-open .nav-toggle span:nth-child(1) { transform: translateY(4.5px) rotate(45deg); }
+  .navbar.nav-open .nav-toggle span:nth-child(2) { transform: translateY(-4.5px) rotate(-45deg); }
+  /* Seções coloridas: hospedagem em mar, culinária em terracota */
+  .section-2 { background: #01426A; color: var(--areia); }
+  .section-3 { background: #A9431E; color: var(--areia); }
+  .section-2 *, .section-3 * { color: var(--areia); }
+  .section-2 .btn-ver, .section-3 .btn-ver { border-color: var(--areia); color: var(--areia); }
+  .section-2 .btn-ver:hover, .section-3 .btn-ver:hover { background: var(--areia); color: var(--mar); }
+}
+
+/* ---------- Home no celular: seções empilhadas (foto em cima, texto e botão embaixo) ---------- */
+@media (max-width: 800px) {
+  .slides-wrapper { display: block; }
+  .section-2, .section-3, .section-4 { height: auto; overflow: visible; padding: 56px 22px 72px; }
+  .section-3 { background: #A9431E; }
+  .s2-grid, .s3-grid, .s4-grid { display: flex; flex-direction: column; gap: 28px; height: auto; }
+  .s2-right, .s3-right, .s4-right { display: block; height: auto; position: static; order: -1; }
+  .s2-img-sticky, .s3-img-sticky, .s4-img-sticky {
+    position: static; height: auto; min-height: 0; width: 100%;
+    aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px;
+  }
+  .s2-text, .s3-text, .s4-text { position: static; order: 0; }
+  .s2-text h2.h-sec, .s3-text h2.h-sec, .s4-text h2.h-sec { font-size: 3rem; }
+  .section-2 .btn-ver, .section-3 .btn-ver, .section-4 .btn-ver { margin-top: 1.8rem; }
+  .section-4 .btn-ver { border: 1px solid var(--mar); color: var(--mar); border-radius: 8px; padding: .9rem 1.6rem; display: inline-block; }
+  /* Imersão empilhada */
+  .section-5 { height: auto; display: flex; flex-direction: column; align-items: stretch; padding: 56px 22px 72px; text-align: left; }
+  .section-5 .s5-text { position: static; align-items: flex-start; }
+  .section-5 .s5-line { text-align: left; }
+  .section-5 .s5-photo { position: static !important; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; margin: 28px 0 0; }
+  .section-5 .s6-title { position: static !important; font-size: 3rem; margin: 28px 0 .6rem; transform: none !important; }
+  .section-5 .s6-side { position: static !important; width: auto; margin: 0; }
+  .section-5 .s6-side .btn-ver { margin-top: 1.6rem; }
+}
+/* Celular: seção 1 (foto em cima, texto embaixo) e imersão sem animações de rolagem (que não rodam mais) */
+@media (max-width: 800px) {
+  .section-1 { height: auto; display: flex; flex-direction: column; padding: 84px 22px 56px; }
+  .section-1 .section-photo { position: static; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 16px; }
+  .section-1 .section-content { position: static; padding: 32px 0 0; }
+  .section-1 .section-inner h1 { font-size: 2.4rem; }
+  .section-5 .s5-photo, .section-5 .s6-title, .section-5 .s6-side, .section-5 .s5-line, .section-5 .s5-mask {
+    opacity: 1 !important; clip-path: none !important; transform: none !important;
+  }
 }

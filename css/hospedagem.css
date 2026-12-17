@@ -142,6 +142,7 @@
   @media (max-width: 560px) { .hosp { padding-top: 140px; } }
   .hosp-intro { grid-template-columns: 1fr; gap: 1.2rem; }
   .gallery__media { height: 40vh; max-height: 40vh; }
+  .gallery { flex: none; margin-top: 2rem; }
   .lb__prev, .lb__next { top: auto; bottom: 24px; transform: none; }
   .lb__prev { left: 24px; }
   .lb__next { right: 24px; }
@@ -164,3 +165,7 @@
   .cardapio__list { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 800px) { .cardapio { padding: 90px 6vw 72px; } }
+
+@media (min-width: 801px) and (max-width: 1024px) {
+  .hosp { padding-top: 140px; }
+}
