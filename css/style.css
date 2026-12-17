@@ -671,3 +671,20 @@
     opacity: 1 !important; clip-path: none !important; transform: none !important;
   }
 }
+
+/* ---------- Ajustes finais de celular: sem cantos entre seções, navbar com a cor da seção ---------- */
+@media (max-width: 800px) {
+  .section, .section-2, .section-3, .section-4, .section-5, .section-8 { border-radius: 0 !important; }
+  .navbar.tone-mar { background: var(--mar) !important; }
+  .navbar.tone-terra { background: #A9431E !important; }
+  .navbar.tone-areia { background: var(--areia) !important; }
+  .navbar.tone-mar .nav-toggle span, .navbar.tone-terra .nav-toggle span { background: var(--areia); }
+  .navbar.tone-mar .nav-svg path, .navbar.tone-terra .nav-svg path { fill: var(--areia); }
+  .navbar.tone-mar .nav-links a, .navbar.tone-terra .nav-links a { color: var(--areia); }
+  .navbar.tone-areia .nav-toggle span { background: var(--mar); }
+  .navbar.tone-areia .nav-svg path { fill: var(--mar); }
+  .navbar.tone-areia .nav-links a { color: var(--mar); }
+  .navbar.nav-open.tone-mar .nav-links, .navbar.nav-open.tone-terra .nav-links { background: var(--areia); }
+  .navbar.nav-open .nav-svg path { fill: var(--mar) !important; }
+  .navbar.nav-open .nav-toggle span { background: var(--mar) !important; }
+}

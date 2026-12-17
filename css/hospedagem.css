@@ -159,7 +159,7 @@
 .cardapio__desc { font-family: Outfit, system-ui, sans-serif; font-size: 1rem; line-height: 1.55; margin: 0 0 .7rem; max-width: 60ch; }
 .cardapio__tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .cardapio__tag { display: inline-flex; align-items: center; gap: .4rem; font-family: Outfit, system-ui, sans-serif; font-size: .875rem; padding: .3rem .75rem .3rem .5rem; border: 1px solid var(--mar); border-radius: 16px; color: var(--mar); }
-.cardapio__tag svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cardapio__tag svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .cardapio__tag svg .slash { stroke-width: 1.8; }
 @media (min-width: 801px) {
   .cardapio__list { grid-template-columns: 1fr 1fr; }

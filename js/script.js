@@ -20,9 +20,9 @@
       addEventListener('pointerdown', retry);
     });
   };
-  const hint = document.getElementById('scroll-hint');
   const navbar = document.getElementById('navbar');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tryPlayVideo(); // banner entra direto, já tocando
 
   // Linha do tempo da intro, em milissegundos
   const ENTER_STAGGER = 140;   // intervalo entre as letras na entrada
@@ -43,7 +43,7 @@
   let vw = 0, vh = 0, kPx = 1, svgLeft = 0;
   let letters = [];
   let enterEnd = 1, exitEnd = 1;
-  let t0 = 0, pMax = 0, collapsed = false, finished = false;
+  let t0 = 0, pMax = TOTAL_MS, collapsed = false, finished = false;
   let framedOn = false, navTimer = 0, rz = 0;
 
   // Tamanho do logotipo: palavra completa ocupa ~84% da largura, com teto pela altura
@@ -127,7 +127,6 @@
 
     if (!finished && tMs >= TOTAL_MS) {
       finished = true;
-      hint.classList.add('show');
       document.getElementById('wa-float').classList.add('show');
     }
   }
@@ -179,7 +178,6 @@
 
   // Dica de rolagem: some assim que o usuário começa a rolar
   addEventListener('scroll', () => {
-    if (scrollY > 30) hint.classList.add('hide');
   }, { passive: true });
   // Slides pinning (GreenSock, Overscroll Solution, adaptado)
   // No celular (até 800 px) as seções ficam empilhadas, sem pinagem

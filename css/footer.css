@@ -88,3 +88,19 @@
   .ft-item { height: 110px; margin-right: 40px; }
   .ft-bottom { flex-direction: column; gap: 10px; padding-top: 22px; font-size: 13px; line-height: 1.4; align-items: flex-start; }
 }
+
+/* Logotipo do rodapé fixo, sem animação (todas as telas) */
+.ft-marquee { height: auto; margin-left: 0; margin-right: 0; overflow: visible; display: flex; justify-content: center; padding: 28px 0; }
+.ft-track { transform: none !important; margin-top: 0; width: 100%; justify-content: center; }
+.ft-item { height: auto; margin-right: 0; width: min(100%, 1100px); }
+.ft-item:not(:first-child) { display: none; }
+.ft-item .ft-svg { width: 100%; height: auto; }
+
+/* Rodapé centralizado no celular */
+@media (max-width: 800px) {
+  .ft-cols { display: flex; flex-direction: column; align-items: center; gap: 26px; margin-top: 36px; }
+  .ft-col, .ft-col-end { justify-self: center; text-align: center; align-items: center; }
+  .ft-marquee { padding: 36px 0 28px; }
+  .ft-bottom { align-items: center; text-align: center; }
+  .site-footer { text-align: center; }
+}
