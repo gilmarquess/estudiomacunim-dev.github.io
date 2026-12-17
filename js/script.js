@@ -4,6 +4,22 @@
   const svg = document.getElementById('logo');
   const photo = document.getElementById('photo');
   const vid = document.getElementById('photoVid');
+  // iOS/Safari só aceita o play sem toque quando o vídeo está mudo e em linha
+  let touchFallback = false;
+  const tryPlayVideo = () => {
+    if (!vid || reduce) return;
+    vid.muted = true;
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => {
+      // Se o navegador bloquear, tenta de novo no primeiro toque ou rolagem
+      if (touchFallback) return;
+      touchFallback = true;
+      const retry = () => { tryPlayVideo(); removeEventListener('touchstart', retry); removeEventListener('scroll', retry); removeEventListener('pointerdown', retry); };
+      addEventListener('touchstart', retry, { passive: true });
+      addEventListener('scroll', retry, { passive: true });
+      addEventListener('pointerdown', retry);
+    });
+  };
   const hint = document.getElementById('scroll-hint');
   const navbar = document.getElementById('navbar');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,7 +111,7 @@
     photo.style.opacity = softEase(clamp01((tMs - PHOTO_START) / (TOTAL_MS - PHOTO_START)));
 
     // O vídeo só começa quando a foto aparece (economiza bateria e processamento na intro)
-    if (vid && !reduce && tMs >= PHOTO_START && vid.paused) vid.play().catch(() => {});
+    if (vid && !reduce && tMs >= PHOTO_START && vid.paused) tryPlayVideo();
 
     if (!framedOn && tMs >= 0.97 * TOTAL_MS) {
       framedOn = true;
