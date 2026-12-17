@@ -1,0 +1,19 @@
+/* Página Imersão */
+.imersao { background: var(--areia); color: var(--mar); padding: 40px 6vw 110px; }
+.imersao__note { font-family: Outfit, system-ui, sans-serif; font-size: 1.05rem; line-height: 1.6; max-width: 62ch; margin: 0 0 2.4rem; }
+.imersao-pkg { max-width: 1120px; margin: 0 auto; padding: 3rem 0 3.4rem; border-top: 1px solid var(--mar); }
+.imersao-pkg__title { font-family: "Overlock", Georgia, serif; font-weight: 700; font-size: clamp(2rem, 4.2vw, 3rem); margin: 0 0 .3rem; }
+.imersao-pkg__len { font-family: Outfit, system-ui, sans-serif; font-size: 1rem; margin: 0 0 1rem; opacity: .85; }
+.imersao-pkg__lead { font-family: Outfit, system-ui, sans-serif; font-size: 1.1rem; line-height: 1.6; max-width: 60ch; margin: 0 0 2rem; }
+.imersao-pkg__days { list-style: none; margin: 0 0 2.2rem; padding: 0; display: grid; gap: 1.2rem; max-width: 64ch; }
+.imersao-pkg__days li { font-family: Outfit, system-ui, sans-serif; font-size: 1rem; line-height: 1.6; }
+.imersao-pkg__days strong { display: block; font-family: "Overlock", Georgia, serif; font-weight: 700; font-size: 1.2rem; margin-bottom: .2rem; }
+.imersao-pkg__cta { display: inline-block; font-family: Outfit, system-ui, sans-serif; color: var(--mar); border: 1px solid var(--mar); border-radius: 8px; padding: .9rem 1.6rem; text-decoration: none; transition: background .2s, color .2s; }
+.imersao-pkg__cta:hover, .imersao-pkg__cta:focus-visible { background: var(--mar); color: var(--areia); }
+@media (max-width: 800px) {
+  .imersao { padding: 28px 22px 80px; }
+  .imersao-pkg { padding: 2.2rem 0 2.6rem; }
+}
+
+/* A área principal das páginas de galeria tem altura fixa; aqui o conteúdo cresce normalmente */
+.imersao-page { height: auto; min-height: 100vh; display: block; overflow: visible; }
