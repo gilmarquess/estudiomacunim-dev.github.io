@@ -169,3 +169,5 @@
 @media (min-width: 801px) and (max-width: 1024px) {
   .hosp { padding-top: 140px; }
 }
+
+.cardapio__tag .cardapio__icon { width: 22px; height: 22px; flex: none; }
